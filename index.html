@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Solicitud de cotización · Sistema fotovoltaico on-grid</title>
+<style>
+  :root {
+    --bg: #f6f5f1; --card: #ffffff; --ink: #1d2327; --muted: #5d676e;
+    --line: #e2e0d8; --accent: #c77d14; --accent-ink: #ffffff; --ok: #2f7d4f; --err: #b3261e;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+         background: var(--bg); color: var(--ink); line-height: 1.5; }
+  header { background: #1d2327; color: #fff; padding: 40px 20px 32px; }
+  header .wrap { max-width: 860px; margin: 0 auto; }
+  header .tag { color: #f2b84b; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; font-weight: 600; }
+  header h1 { margin: 8px 0 6px; font-size: 28px; line-height: 1.2; }
+  header p { margin: 0; color: #c9cfd3; }
+  main { max-width: 860px; margin: 0 auto; padding: 24px 20px 64px; }
+  section { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 24px; margin-bottom: 20px; }
+  h2 { margin: 0 0 4px; font-size: 20px; }
+  h3 { margin: 24px 0 8px; font-size: 15px; color: var(--accent); text-transform: uppercase; letter-spacing: .05em; }
+  .lead { color: var(--muted); margin: 0 0 16px; }
+  ul.req { margin: 8px 0 0; padding-left: 20px; }
+  table.data { width: 100%; border-collapse: collapse; font-size: 15px; }
+  table.data td { padding: 8px 10px; border-top: 1px solid var(--line); vertical-align: top; }
+  table.data td:first-child { color: var(--muted); width: 38%; }
+  .q { padding: 14px 0; border-top: 1px solid var(--line); }
+  .q:first-of-type { border-top: 0; }
+  .q label { display: block; font-weight: 500; margin-bottom: 6px; }
+  .q .num { display: inline-block; min-width: 36px; color: var(--accent); font-weight: 700; }
+  input[type=text], input[type=email], input[type=tel], input[type=number], textarea {
+    width: 100%; font: inherit; padding: 10px 12px; border: 1px solid #cfccc2; border-radius: 8px; background: #fff; }
+  textarea { min-height: 64px; resize: vertical; }
+  input:focus, textarea:focus { outline: 2px solid #f2b84b; border-color: var(--accent); }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 16px; }
+  .grid .q { border: 0; padding: 0; }
+  .req-mark { color: var(--err); }
+  ol.docs { margin: 8px 0 0; padding-left: 22px; }
+  .actions { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+  button { font: inherit; font-weight: 600; background: var(--accent); color: var(--accent-ink); border: 0;
+           padding: 12px 28px; border-radius: 8px; cursor: pointer; }
+  button:disabled { opacity: .6; cursor: wait; }
+  .status { font-weight: 500; }
+  .status.ok { color: var(--ok); } .status.err { color: var(--err); }
+  .thanks { text-align: center; padding: 48px 24px; }
+  .thanks h2 { font-size: 24px; }
+  .hp { position: absolute; left: -5000px; }
+  footer { text-align: center; color: var(--muted); font-size: 13px; padding-bottom: 32px; }
+  @media (max-width: 640px) { .grid { grid-template-columns: 1fr; } header h1 { font-size: 23px; } section { padding: 18px; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="tag">Solicitud de cotización</div>
+    <h1>Sistema fotovoltaico on-grid con batería futura</h1>
+    <p id="deadlineText"></p>
+  </div>
+</header>
+
+<main id="app">
+  <section>
+    <h2>Presentación</h2>
+    <p class="lead">Estimados: estoy cotizando un sistema fotovoltaico on-grid con Netbilling para mi vivienda. Les agradeceré completar este formulario. Al final pueden enviarlo directamente desde esta página.</p>
+    <strong>Requerimientos del proyecto</strong>
+    <ul class="req">
+      <li>Sistema on-grid con Netbilling (Ley 21.118), con equipos autorizados por la SEC.</li>
+      <li>Inversor híbrido que permita agregar una batería de respaldo más adelante sin cambiar el equipo, idealmente compatible con baterías de 48 V de varias marcas.</li>
+      <li>Salida de respaldo (EPS/backup) para circuitos esenciales.</li>
+      <li>Capacidad para ampliar paneles en el futuro (segundo auto eléctrico).</li>
+      <li>Empresa con al menos 5 años de experiencia en el mercado.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Datos de la vivienda y consumo</h2>
+    <table class="data" id="homeData"></table>
+  </section>
+
+  <form id="quoteForm" novalidate>
+    <input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off">
+
+    <section>
+      <h2>Datos del instalador</h2>
+      <p class="lead">Los campos con <span class="req-mark">*</span> son obligatorios.</p>
+      <div class="grid" id="installerFields"></div>
+    </section>
+
+    <section>
+      <h2>Preguntas técnicas</h2>
+      <div id="techQuestions"></div>
+    </section>
+
+    <section>
+      <h2>Preguntas comerciales y administrativas</h2>
+      <div id="adminQuestions"></div>
+    </section>
+
+    <section>
+      <h2>Documentos a adjuntar</h2>
+      <p class="lead">Por favor, envíen estos documentos por correo, o indiquen abajo un enlace (Google Drive, Dropbox, WeTransfer, etc.).</p>
+      <ol class="docs">
+        <li>Cotización detallada por ítem (equipos, estructura, materiales, mano de obra, trámites).</li>
+        <li>Fichas técnicas del inversor y de los paneles.</li>
+        <li>Lista de baterías compatibles emitida por el fabricante del inversor.</li>
+        <li>Simulación de producción mensual y anual, incluyendo el estudio de sombras.</li>
+        <li>Autorizaciones SEC de los equipos propuestos.</li>
+        <li>Diagrama unilineal preliminar, indicando los circuitos de respaldo.</li>
+        <li>Condiciones de garantía por escrito.</li>
+      </ol>
+      <div class="q" style="margin-top:12px">
+        <label for="docs_link">Enlace a los documentos (opcional)</label>
+        <input type="text" id="docs_link" name="Enlace a documentos" placeholder="https://...">
+      </div>
+      <div class="q">
+        <label for="comments">Comentarios adicionales (opcional)</label>
+        <textarea id="comments" name="Comentarios adicionales"></textarea>
+      </div>
+    </section>
+
+    <section>
+      <div class="actions">
+        <button type="submit" id="submitBtn">Enviar respuestas</button>
+        <span class="status" id="status" role="status"></span>
+      </div>
+    </section>
+  </form>
+</main>
+
+<footer id="footer"></footer>
+
+<script>
+/* ============================================================
+   CONFIGURACIÓN: edita estos valores antes de publicar
+   ============================================================ */
+const CONFIG = {
+  // Clave gratuita de https://web3forms.com (ingresa tu correo y te la envían).
+  // Las respuestas llegarán a ese correo. Es segura de dejar en el sitio.
+  web3formsKey: "PEGA_AQUI_TU_ACCESS_KEY",
+  deadline: "[fecha límite]",          // ej: "viernes 28 de noviembre de 2026"
+  comuna: "[comuna]",
+  empalme: "[monofásico/trifásico, capacidad en A]",
+  contacto: "[Nombre] · [Teléfono] · [Correo]"
+};
+/* ============================================================ */
+
+const HOME = [
+  ["Comuna", CONFIG.comuna],
+  ["Tipo de empalme", CONFIG.empalme],
+  ["Consumo promedio", "~604 kWh/mes (~7.250 kWh/año, últimos 12 meses)"],
+  ["Mes más alto / más bajo", "Enero 741 kWh / Julio 493 kWh"],
+  ["Auto eléctrico actual", "~80 km/día en semana; cargador a 15 A (~3,3 kW), incluido en el consumo"],
+  ["Patrón de carga del auto", "Mayormente de noche en semana; de día los fines de semana"],
+  ["Auto eléctrico futuro", "Segundo auto, ~80 km/día en semana (~300 kWh/mes adicionales)"],
+  ["Climatización", "2 aires acondicionados no inverter (uno de 12.000 BTU), uso en verano; estufa a pellet en invierno"]
+];
+
+const INSTALLER = [
+  ["razon_social", "Razón social", "text", true],
+  ["rut", "RUT", "text", true],
+  ["inicio", "Año de inicio de actividades", "number", true],
+  ["instalador_te4", "Nombre del instalador que firma el TE4", "text", true],
+  ["licencia_sec", "N° y clase de licencia SEC", "text", true],
+  ["contacto_nombre", "Nombre de contacto", "text", true],
+  ["telefono", "Teléfono", "tel", true],
+  ["email", "Correo", "email", true]
+];
+
+const TECH = [
+  ["Inversor", [
+    ["T1", "Marca y modelo del inversor propuesto."],
+    ["T2", "¿Es híbrido? ¿Permite agregar batería posteriormente sin cambiar el equipo?"],
+    ["T3", "¿Trabaja con baterías de baja tensión (48 V) o de alta tensión? ¿Por qué recomiendan esa opción?"],
+    ["T4", "Potencia nominal (kW) y potencia máxima de paneles que acepta (kWp)."],
+    ["T5", "N° de MPPT. ¿Queda alguno libre para ampliar?"],
+    ["T6", "¿Tiene salida de respaldo (EPS/backup)? ¿De qué potencia?"],
+    ["T7", "¿Es compatible con cargadores de auto eléctrico con modo solar? ¿Cuáles?"]
+  ]],
+  ["Batería futura", [
+    ["T8", "Baterías compatibles con el inversor (adjuntar lista de compatibilidad del fabricante)."],
+    ["T9", "¿Acepta baterías de distintas marcas o solo de una?"],
+    ["T10", "Precio referencial actual de una batería compatible de ~5 kWh, instalada."]
+  ]],
+  ["Paneles, diseño y sombras", [
+    ["T11", "Potencia propuesta (kWp) y producción anual estimada (kWh)."],
+    ["T12", "Marca, modelo y potencia de los paneles. Cantidad."],
+    ["T13", "¿Realizan estudio de sombras? ¿Con qué herramienta o método?"],
+    ["T14", "Pérdida estimada por sombras (%), y en qué horas o meses ocurre."],
+    ["T15", "Distribución de los paneles entre los MPPT (strings)."],
+    ["T16", "¿Recomiendan optimizadores en algún panel? ¿En cuáles y por qué?"],
+    ["T17", "¿Queda el cableado y la estructura preparados para ampliar a ~8 kWp?"]
+  ]],
+  ["Consumo y autos eléctricos", [
+    ["T18", "Considerando que el auto carga mayormente de noche en semana, ¿qué porcentaje de la producción estiman que autoconsumiré y cuánto inyectaré?"],
+    ["T19", "Con ese patrón, ¿qué tamaño recomiendan? Si es posible, coticen dos opciones (~5,5 kWp y ~7–8 kWp)."],
+    ["T20", "Si se suma un segundo auto (~300 kWh/mes), ¿qué habría que agregar y cuánto costaría aproximadamente?"]
+  ]],
+  ["Empalme y respaldo", [
+    ["T21", "¿El empalme actual soporta el sistema y el cargador a 15 A? ¿Y dos cargadores?"],
+    ["T22", "¿Es necesario aumentar el empalme o pasar a trifásico? ¿Está incluido? ¿Costo?"],
+    ["T23", "¿Qué circuitos proponen respaldar? Requiero incluir estufa a pellet, refrigerador, iluminación e internet."],
+    ["T24", "¿Confirman que los aires acondicionados no inverter quedan fuera del circuito de respaldo?"]
+  ]]
+];
+
+const ADMIN = [
+  ["Empresa", [
+    ["A1", "¿Es la empresa socia de ACESOL u otra asociación del rubro?"],
+    ["A2", "Contacto de 2 o 3 clientes con sistemas instalados hace 3 años o más."],
+    ["A3", "¿El inversor y los paneles propuestos están autorizados por la SEC? (indicar N° de autorización)"]
+  ]],
+  ["Trámites y plazos", [
+    ["A4", "¿La cotización incluye el trámite TE4 y la gestión con la distribuidora?"],
+    ["A5", "Plazo estimado desde la firma hasta que el sistema queda conectado e inyectando."],
+    ["A6", "Para una ampliación o la incorporación de batería, ¿quién realiza el nuevo trámite y cuál es su costo?"]
+  ]],
+  ["Garantías y soporte", [
+    ["A7", "Garantía del inversor (años)."],
+    ["A8", "Garantía de los paneles: producto y rendimiento (años)."],
+    ["A9", "Garantía de la instalación / mano de obra (años)."],
+    ["A10", "Representante o servicio técnico oficial de la marca del inversor en Chile."],
+    ["A11", "¿Incluyen monitoreo o mantención? Frecuencia y costo."]
+  ]],
+  ["Precio y financiamiento", [
+    ["A12", "Precio total al contado (CLP, IVA incluido)."],
+    ["A13", "Precio total en cuotas (CLP), n° de cuotas y valor de cada cuota."],
+    ["A14", "¿Las cuotas son directas con la empresa, con tarjeta o con banco? ¿CAE y comisiones?"],
+    ["A15", "Pie requerido y calendario de pagos por etapa."],
+    ["A16", "Ahorro mensual estimado en la cuenta de electricidad (CLP)."],
+    ["A17", "Plazo estimado de retorno de la inversión (años)."]
+  ]]
+];
+
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+document.getElementById("deadlineText").textContent =
+  "Por favor, respondan antes del " + CONFIG.deadline + ".";
+document.getElementById("footer").textContent = CONFIG.contacto;
+
+document.getElementById("homeData").innerHTML =
+  HOME.map(([k, v]) => `<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join("");
+
+document.getElementById("installerFields").innerHTML = INSTALLER.map(([id, label, type, req]) => `
+  <div class="q">
+    <label for="${id}">${esc(label)}${req ? ' <span class="req-mark">*</span>' : ""}</label>
+    <input type="${type}" id="${id}" name="${esc(label)}" ${req ? "required" : ""}>
+  </div>`).join("");
+
+function renderGroups(groups, targetId) {
+  document.getElementById(targetId).innerHTML = groups.map(([title, qs]) => `
+    <h3>${esc(title)}</h3>
+    ${qs.map(([n, text]) => `
+      <div class="q">
+        <label for="${n}"><span class="num">${n}</span>${esc(text)}</label>
+        <textarea id="${n}" name="${n}. ${esc(text)}"></textarea>
+      </div>`).join("")}`).join("");
+}
+renderGroups(TECH, "techQuestions");
+renderGroups(ADMIN, "adminQuestions");
+
+const form = document.getElementById("quoteForm");
+const statusEl = document.getElementById("status");
+const btn = document.getElementById("submitBtn");
+
+form.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  statusEl.className = "status";
+  const missing = [...form.querySelectorAll("[required]")].filter(el => !el.value.trim() || !el.checkValidity());
+  if (missing.length) {
+    statusEl.textContent = "Faltan datos obligatorios del instalador.";
+    statusEl.classList.add("err");
+    missing[0].focus();
+    return;
+  }
+  if (!CONFIG.web3formsKey || CONFIG.web3formsKey.startsWith("PEGA_")) {
+    statusEl.textContent = "El formulario aún no está configurado para enviar. Contacte al solicitante.";
+    statusEl.classList.add("err");
+    return;
+  }
+  btn.disabled = true;
+  statusEl.textContent = "Enviando…";
+  const data = Object.fromEntries(new FormData(form).entries());
+  const empresa = document.getElementById("razon_social").value.trim();
+  const payload = {
+    access_key: CONFIG.web3formsKey,
+    subject: "Respuesta cotización solar: " + empresa,
+    from_name: empresa,
+    replyto: document.getElementById("email").value.trim(),
+    ...data
+  };
+  try {
+    const res = await fetch("https://api.web3forms.com/submit", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Accept": "application/json" },
+      body: JSON.stringify(payload)
+    });
+    const json = await res.json();
+    if (!json.success) throw new Error(json.message || "Error");
+    document.getElementById("app").innerHTML = `
+      <section class="thanks">
+        <h2>¡Gracias, ${esc(empresa)}!</h2>
+        <p>Sus respuestas fueron enviadas correctamente. Recuerde enviar los documentos solicitados si aún no lo ha hecho.</p>
+      </section>`;
+    window.scrollTo(0, 0);
+  } catch (err) {
+    statusEl.textContent = "No se pudo enviar (" + err.message + "). Intente nuevamente.";
+    statusEl.classList.add("err");
+    btn.disabled = false;
+  }
+});
+</script>
+</body>
+</html>
