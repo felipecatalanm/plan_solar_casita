@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Comparativo de ofertas · Sistema fotovoltaico on-grid</title>
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="tag">Cotización abierta</div>
+    <h1>Comparativo de ofertas</h1>
+    <p id="deadlineText"></p>
+    <nav><a href="/" id="navForm">← Enviar o corregir una oferta</a></nav>
+  </div>
+</header>
+
+<main id="app">
+  <section id="gate" class="hidden">
+    <h2>Código de invitación</h2>
+    <p class="lead">Ingrese el código que recibió para ver las ofertas.</p>
+    <form id="gateForm" class="actions">
+      <input type="text" id="gateCode" style="max-width:280px" autocomplete="off">
+      <button type="submit">Ver ofertas</button>
+      <span class="status err" id="gateStatus"></span>
+    </form>
+  </section>
+
+  <section id="board" class="hidden">
+    <div class="actions" style="justify-content:space-between;margin-bottom:12px">
+      <div>
+        <h2 id="boardTitle">Ofertas recibidas</h2>
+        <p class="lead" style="margin:0" id="boardLead"></p>
+      </div>
+      <button type="button" class="secondary" id="refreshBtn">Actualizar</button>
+    </div>
+    <div class="scroll"><table class="cmp" id="cmpTable"></table></div>
+    <p class="chart-note">En verde: mejor valor de cada fila. Ordenado por precio al contado. Los precios tachados son versiones anteriores de la misma oferta.</p>
+  </section>
+
+  <section id="details" class="hidden">
+    <h2>Respuestas completas</h2>
+    <div id="detailList"></div>
+  </section>
+
+  <section>
+    <h2>Antecedente: consumo mensual</h2>
+    <div id="consumoChart"></div>
+  </section>
+</main>
+
+<footer id="footer"></footer>
+
+<script type="module">
+import { SUMMARY, INSTALLER, TECH, ADMIN, EXTRA } from "/questions.js";
+import { esc, clp, num, fecha, param, getInvite, saveInvite, api, renderHeaderInfo, renderConsumo } from "/ui.js";
+
+renderHeaderInfo();
+renderConsumo("consumoChart");
+
+const adminToken = param("admin");
+let invite = getInvite();
+if (invite) document.getElementById("navForm").href = "/?c=" + encodeURIComponent(invite);
+
+// Filas del comparativo: [etiqueta, función de valor, formato, mejor = "min" | "max" | null]
+const ROWS = [
+  ["Precio al contado", o => +o.data.precio_contado, clp, "min", true],
+  ["Precio por kWp", o => o.data.precio_contado / o.data.kwp, clp, "min"],
+  ["Potencia (kWp)", o => +o.data.kwp, v => num(v, 2), "max"],
+  ["Producción anual (kWh)", o => +o.data.produccion, v => num(v), "max"],
+  ["Precio por kWh/año producido", o => o.data.precio_contado / o.data.produccion, clp, "min"],
+  ["Inversor", o => o.data.inversor, esc, null],
+  ["Híbrido 48 V", o => o.data.hibrido48, esc, null],
+  ["Salida de respaldo", o => o.data.respaldo, esc, null],
+  ["Precio en cuotas", o => o.data.precio_cuotas, esc, null],
+  ["Garantía inversor (años)", o => +o.data.gar_inversor, v => num(v), "max"],
+  ["Garantía instalación (años)", o => +o.data.gar_instalacion, v => num(v), "max"],
+  ["Plazo hasta conexión (días hábiles)", o => +o.data.plazo, v => num(v), "min"],
+  ["Años en el mercado", o => new Date().getFullYear() - o.data.inicio, v => num(v), "max"]
+];
+
+function bestValue(offers, fn, mode) {
+  const vals = offers.map(fn).filter(v => typeof v === "number" && isFinite(v));
+  if (!mode || vals.length < 2 || vals.every(v => v === vals[0])) return null;
+  return mode === "min" ? Math.min(...vals) : Math.max(...vals);
+}
+
+function renderTable(offers) {
+  const head = `<thead><tr><th></th>${offers.map((o, i) =>
+    `<th><span class="rank">${i + 1}</span>${esc(o.data.razon_social)}<span class="upd">Act. ${fecha(o.updatedAt)}${o.revisions > 1 ? ` · ${o.revisions} versiones` : ""}</span></th>`).join("")}</tr></thead>`;
+  const body = ROWS.map(([label, fn, fmt, mode, showPrev]) => {
+    const best = bestValue(offers, fn, mode);
+    return `<tr><th>${esc(label)}</th>${offers.map(o => {
+      const v = fn(o);
+      const isBest = best !== null && v === best;
+      let prev = "";
+      if (showPrev && o.priceHistory.length > 1) {
+        const old = o.priceHistory[o.priceHistory.length - 2].precio_contado;
+        if (String(old) !== String(o.data.precio_contado)) prev = `<span class="prev">${clp(old)}</span>`;
+      }
+      const shown = (v === undefined || v === "" || (typeof v === "number" && !isFinite(v))) ? "—" : fmt(v);
+      return `<td class="${isBest ? "best" : ""}">${prev}${shown}</td>`;
+    }).join("")}</tr>`;
+  }).join("");
+  document.getElementById("cmpTable").innerHTML = head + `<tbody>${body}</tbody>`;
+}
+
+function renderDetails(offers, admin) {
+  const groups = [
+    ["Datos del instalador", INSTALLER.map(f => [f.id, f.label])],
+    ...[...TECH, ...ADMIN].map(([t, qs]) => [t, qs.map(([id, label]) => [id, `${id}. ${label}`])]),
+    ["Otros", EXTRA.map(f => [f.id, f.label])]
+  ];
+  document.getElementById("detailList").innerHTML = offers.map(o => `
+    <details>
+      <summary>${esc(o.data.razon_social)}</summary>
+      ${groups.map(([title, items]) => {
+        const rows = items.filter(([id]) => o.data[id]).map(([id, label]) => `<dt>${esc(label)}</dt><dd>${esc(o.data[id])}</dd>`).join("");
+        return rows ? `<h3>${esc(title)}</h3><dl class="answers">${rows}</dl>` : "";
+      }).join("")}
+      ${o.priceHistory.length > 1 ? `<h3>Historial de precio al contado</h3><dl class="answers">${o.priceHistory.map(h => `<dt>${fecha(h.at)}</dt><dd>${clp(h.precio_contado)}</dd>`).join("")}</dl>` : ""}
+    </details>`).join("");
+}
+
+async function load() {
+  const headers = adminToken ? { "x-admin": adminToken } : { "x-invite": invite };
+  try {
+    const { offers, admin } = await api("GET", { headers });
+    document.getElementById("gate").classList.add("hidden");
+    document.getElementById("board").classList.remove("hidden");
+    document.getElementById("boardTitle").textContent = admin ? "Ofertas recibidas (vista administrador)" : "Ofertas recibidas";
+    document.getElementById("boardLead").textContent = offers.length
+      ? `${offers.length} oferta(s). Actualizado ${new Date().toLocaleTimeString("es-CL", { hour: "2-digit", minute: "2-digit" })}.`
+      : "";
+    if (!offers.length) {
+      document.getElementById("cmpTable").innerHTML = `<tbody><tr><td class="empty">Aún no hay ofertas. Sea el primero en enviar la suya.</td></tr></tbody>`;
+      document.getElementById("details").classList.add("hidden");
+      return;
+    }
+    renderTable(offers);
+    renderDetails(offers, admin);
+    document.getElementById("details").classList.remove("hidden");
+  } catch (e) {
+    document.getElementById("board").classList.add("hidden");
+    document.getElementById("gate").classList.remove("hidden");
+    document.getElementById("gateStatus").textContent = invite || adminToken ? e.message : "";
+  }
+}
+
+document.getElementById("gateForm").addEventListener("submit", e => {
+  e.preventDefault();
+  invite = document.getElementById("gateCode").value.trim();
+  saveInvite(invite);
+  document.getElementById("navForm").href = "/?c=" + encodeURIComponent(invite);
+  load();
+});
+document.getElementById("refreshBtn").onclick = load;
+load();
+</script>
+</body>
+</html>

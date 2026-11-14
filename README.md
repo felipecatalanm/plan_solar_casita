@@ -1,18 +1,26 @@
-# Formulario de cotización para instaladores solares
+# Cotización abierta: sistema fotovoltaico on-grid
 
-Página estática (un solo `index.html`) para que los instaladores respondan la solicitud de cotización online.
+Sitio para que los instaladores invitados envíen su oferta, vean el comparativo con las demás y corrijan la suya.
 
-## Configuración
-
-Abre `index.html` y edita el bloque `CONFIG` al inicio del `<script>`:
-
-- `web3formsKey`: clave gratuita de https://web3forms.com. Ingresa tu correo y te llega la clave; cada respuesta llegará a ese correo.
-- `deadline`, `comuna`, `empalme`, `contacto`: reemplaza los textos entre corchetes.
+- `/` formulario (crear oferta; con `?id=…&t=…` edita una existente)
+- `/ofertas.html` comparativo (requiere código de invitación)
+- `/ofertas.html?admin=TU_ADMIN_TOKEN` vista de administrador, con datos privados (contacto, RUT, licencia, referencias, documentos)
+- `/api/offers` API (función serverless de Vercel)
 
 ## Publicar en Vercel
 
-1. En Vercel: **Add New → Project → Import** este repositorio.
-2. Framework preset: **Other** (sin build). Deploy.
-3. Envía la URL a los instaladores.
+1. **Add New → Project → Import** este repositorio. Framework preset: **Other**.
+2. En el proyecto: **Storage → Marketplace → Upstash (Redis) → Create / Connect**. Esto crea las variables `KV_REST_API_URL` y `KV_REST_API_TOKEN`. El plan gratuito alcanza.
+3. **Settings → Environment Variables**:
+   - `INVITE_CODE`: el código que darás a los instaladores (ej. `SOLAR-NOV26`).
+   - `ADMIN_TOKEN`: una clave larga y secreta, solo para ti.
+4. Redeploy.
 
-La página tiene `noindex` para que no aparezca en buscadores.
+## Enviar a los instaladores
+
+Comparte `https://TU-SITIO.vercel.app/?c=TU_INVITE_CODE`. Con ese enlace no tienen que escribir el código.
+Al enviar, cada instalador recibe un enlace privado para editar su oferta.
+
+## Personalizar
+
+Edita `config.js` (fecha límite, comuna, empalme, contacto, consumo mensual) y `questions.js` (preguntas).
