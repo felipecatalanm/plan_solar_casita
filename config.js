@@ -1,8 +1,8 @@
 // Edita estos textos antes de publicar.
 export const CONFIG = {
   deadline: "[fecha límite]",          // ej: "viernes 28 de noviembre de 2026"
-  comuna: "[comuna]",
-  empalme: "[monofásico/trifásico, capacidad en A]",
+  comuna: "Colina",
+  empalme: "Domiciliario estándar",
   contacto: "[Nombre] · [Teléfono]"
 };
 
