@@ -86,3 +86,4 @@ dl.answers dd { margin: 2px 0 0; white-space: pre-wrap; }
 .board-head { justify-content: space-between; margin-bottom: 8px; }
 .board-head .lead { margin: 0; }
 #gateCode { max-width: 260px; }
+button.danger { color: var(--err); }

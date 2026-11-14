@@ -119,6 +119,11 @@ export async function updateOffer(id, token, data) {
   return offer;
 }
 
+export async function deleteOffer(id) {
+  if (!UUID_RE.test(String(id || ""))) throw httpError(400, "Id inválido");
+  await redis("HDEL", KEY, String(id));
+}
+
 export async function authOffer(id, token) {
   const offer = await getOffer(id);
   if (!offer || !safeEqual(hashToken(String(token || "")), offer.tokenHash)) throw httpError(403, "Enlace de edición inválido");

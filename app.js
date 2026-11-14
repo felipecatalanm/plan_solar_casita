@@ -131,7 +131,7 @@ function renderTable(offers) {
   }).join("");
   document.getElementById("cmpTable").innerHTML = head + `<tbody>${body}</tbody>`;
 }
-function renderDetails(offers) {
+function renderDetails(offers, admin) {
   const items = [
     ...INSTALLER.map(f => [f.id, f.label]),
     ...[...TECH, ...ADMIN].flatMap(([, qs]) => qs.map(([id, label]) => [id, `${id}. ${label}`])),
@@ -140,6 +140,7 @@ function renderDetails(offers) {
   document.getElementById("detailList").innerHTML = `<h3>Respuestas completas</h3>` + offers.map(o => `
     <details>
       <summary>${esc(o.data.razon_social)}</summary>
+      ${admin ? `<p><button type="button" class="secondary danger" data-delete="${esc(o.id)}" data-name="${esc(o.data.razon_social)}">Eliminar esta oferta</button></p>` : ""}
       <dl class="answers">${items.filter(([id]) => o.data[id]).map(([id, label]) => `<dt>${esc(label)}</dt><dd>${esc(o.data[id])}</dd>`).join("")}</dl>
       ${o.priceHistory.length > 1 ? `<h3>Historial de precio</h3><dl class="answers">${o.priceHistory.map(h => `<dt>${fecha(h.at)}</dt><dd>${clp(h.precio_contado)}</dd>`).join("")}</dl>` : ""}
     </details>`).join("");
@@ -159,7 +160,7 @@ async function loadBoard() {
       return;
     }
     renderTable(offers);
-    renderDetails(offers);
+    renderDetails(offers, admin);
   } catch (e) {
     gate.classList.remove("hidden");
     document.getElementById("gateStatus").textContent = e.message;
@@ -174,4 +175,12 @@ document.getElementById("gateForm").addEventListener("submit", e => {
   loadBoard();
 });
 document.getElementById("refreshBtn").onclick = loadBoard;
+document.getElementById("detailList").addEventListener("click", async e => {
+  const b = e.target.closest("[data-delete]");
+  if (!b || !adminToken) return;
+  if (!confirm(`¿Eliminar la oferta de ${b.dataset.name}? No se puede deshacer.`)) return;
+  b.disabled = true;
+  try { await api("DELETE", { query: "?id=" + encodeURIComponent(b.dataset.delete), headers: { "x-admin": adminToken } }); loadBoard(); }
+  catch (err) { alert(err.message); b.disabled = false; }
+});
 loadBoard();

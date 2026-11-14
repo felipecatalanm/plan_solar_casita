@@ -1,4 +1,4 @@
-import { checkInvite, isAdmin, clean, publicView, listOffers, createOffer, updateOffer, authOffer, rateLimit, notify } from "./_lib.js";
+import { checkInvite, isAdmin, clean, publicView, listOffers, createOffer, updateOffer, authOffer, rateLimit, notify, deleteOffer } from "./_lib.js";
 
 export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
@@ -37,7 +37,13 @@ export default async function handler(req, res) {
       return res.status(200).json({ id: offer.id, revisions: offer.history.length });
     }
 
-    res.setHeader("Allow", "GET, POST, PUT");
+    if (req.method === "DELETE") {
+      if (!admin) return res.status(403).json({ error: "No autorizado" });
+      await deleteOffer((req.query || {}).id);
+      return res.status(200).json({ ok: true });
+    }
+
+    res.setHeader("Allow", "GET, POST, PUT, DELETE");
     return res.status(405).json({ error: "Método no permitido" });
   } catch (e) {
     const status = e.status || (e instanceof SyntaxError ? 400 : 500);
