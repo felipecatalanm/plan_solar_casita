@@ -5,8 +5,12 @@ export const clp = n => isFinite(n) && n !== "" ? "$" + Math.round(Number(n)).to
 export const num = (n, d = 0) => isFinite(n) && n !== "" ? Number(n).toLocaleString("es-CL", { maximumFractionDigits: d }) : "—";
 export const fecha = iso => new Date(iso).toLocaleString("es-CL", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 
-const params = new URLSearchParams(location.search);
-export const param = k => params.get(k);
+// Los secretos (admin, token de edición) van en el fragmento (#...), que el navegador nunca envía al servidor.
+const search = new URLSearchParams(location.search);
+const hash = new URLSearchParams(location.hash.slice(1));
+for (const k of ["admin", "id", "t"]) if (search.has(k) && !hash.has(k)) { hash.set(k, search.get(k)); search.delete(k); }
+if ([...hash].length) history.replaceState(null, "", location.pathname + (search.toString() ? "?" + search : "") + "#" + hash);
+export const param = k => hash.get(k) ?? search.get(k);
 
 export function getInvite() {
   const fromUrl = param("c");

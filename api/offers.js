@@ -1,4 +1,4 @@
-import { checkInvite, isAdmin, clean, publicView, listOffers, createOffer, updateOffer, authOffer } from "./_lib.js";
+import { checkInvite, isAdmin, clean, publicView, listOffers, createOffer, updateOffer, authOffer, rateLimit, notify } from "./_lib.js";
 
 export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
@@ -23,13 +23,17 @@ export default async function handler(req, res) {
 
     if (req.method === "POST") {
       checkInvite(invite);
+      await rateLimit(req);
       const { offer, token } = await createOffer(clean(body.data));
+      await notify("new", offer);
       return res.status(201).json({ id: offer.id, token });
     }
 
     if (req.method === "PUT") {
       await authOffer(body.id, req.headers["x-edit-token"]);
+      await rateLimit(req);
       const offer = await updateOffer(body.id, req.headers["x-edit-token"], clean(body.data));
+      await notify("update", offer);
       return res.status(200).json({ id: offer.id, revisions: offer.history.length });
     }
 

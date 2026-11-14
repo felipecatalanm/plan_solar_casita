@@ -3,8 +3,8 @@
 Sitio para que los instaladores invitados envíen su oferta, vean el comparativo con las demás y corrijan la suya.
 
 - `/?c=CODIGO` página única: antecedentes, formulario de oferta y comparativo
-- `/?id=…&t=…` enlace privado de cada instalador para corregir su oferta
-- `/?admin=TU_ADMIN_TOKEN` vista de administrador, con datos privados (contacto, RUT, licencia, referencias, documentos)
+- `/#id=…&t=…` enlace privado de cada instalador para corregir su oferta
+- `/#admin=TU_ADMIN_TOKEN` vista de administrador, con datos privados (contacto, RUT, licencia, referencias, documentos)
 - `/api/offers` API (función serverless de Vercel)
 
 ## Publicar en Vercel
@@ -14,7 +14,17 @@ Sitio para que los instaladores invitados envíen su oferta, vean el comparativo
 3. **Settings → Environment Variables**:
    - `INVITE_CODE`: el código que darás a los instaladores (ej. `SOLAR-NOV26`).
    - `ADMIN_TOKEN`: una clave larga y secreta, solo para ti.
+   - Opcional, aviso por correo con [Resend](https://resend.com): `RESEND_API_KEY` y `NOTIFY_EMAIL` (tu correo).
 4. Redeploy.
+
+## Seguridad
+
+- No hay credenciales en el código: todo se lee de variables de entorno de Vercel.
+- Los tokens de administrador y de edición van en el fragmento de la URL (`#...`), que el navegador no envía al servidor ni a los registros.
+- Los tokens de edición se guardan como hash SHA-256 y se comparan en tiempo constante.
+- Límite de 20 envíos por hora por IP y máximo de 50 ofertas.
+- Cabeceras CSP estrictas, sin scripts inline, `noindex` y `no-referrer` (ver `vercel.json`).
+- Los datos privados (contacto, RUT, licencia, referencias, documentos) solo se entregan con el token de administrador.
 
 ## Enviar a los instaladores
 

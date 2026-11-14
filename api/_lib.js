@@ -6,6 +6,9 @@ const FIELD_IDS = new Set(FIELDS.map(f => f.id));
 const PRIVATE_IDS = new Set(FIELDS.filter(f => f.private).map(f => f.id));
 const MAX_LEN = 3000;
 const KEY = "offers";
+const MAX_OFFERS = 50;           // tope total de ofertas
+const MAX_WRITES_PER_HOUR = 20;  // por IP (crear + editar)
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
 // Upstash Redis (REST). Vercel Marketplace inyecta KV_* o UPSTASH_REDIS_REST_*.
 async function redis(...cmd) {
@@ -78,12 +81,22 @@ export async function listOffers() {
   return offers;
 }
 
+export async function rateLimit(req) {
+  const ip = String(req.headers["x-forwarded-for"] || "").split(",")[0].trim() || "unknown";
+  const key = "rl:" + crypto.createHash("sha256").update(ip).digest("hex").slice(0, 32);
+  const n = await redis("INCR", key);
+  if (n === 1) await redis("EXPIRE", key, 3600);
+  if (n > MAX_WRITES_PER_HOUR) throw httpError(429, "Demasiados envíos. Intente más tarde.");
+}
+
 export async function getOffer(id) {
+  if (!UUID_RE.test(String(id || ""))) return null;
   const raw = await redis("HGET", KEY, String(id));
   return raw ? JSON.parse(raw) : null;
 }
 
 export async function createOffer(data) {
+  if ((await redis("HLEN", KEY)) >= MAX_OFFERS) throw httpError(409, "Se alcanzó el máximo de ofertas.");
   const id = crypto.randomUUID();
   const token = crypto.randomBytes(24).toString("base64url");
   const now = new Date().toISOString();
@@ -110,4 +123,30 @@ export async function authOffer(id, token) {
   const offer = await getOffer(id);
   if (!offer || !safeEqual(hashToken(String(token || "")), offer.tokenHash)) throw httpError(403, "Enlace de edición inválido");
   return offer;
+}
+
+// Aviso por correo (opcional) vía Resend. Requiere RESEND_API_KEY y NOTIFY_EMAIL en Vercel.
+// Solo incluye datos públicos de la oferta; nunca datos privados ni tokens.
+export async function notify(kind, offer) {
+  const key = process.env.RESEND_API_KEY, to = process.env.NOTIFY_EMAIL;
+  if (!key || !to) return;
+  const d = offer.data;
+  const clp = n => "$" + Math.round(Number(n) || 0).toLocaleString("es-CL");
+  const subject = `${kind === "new" ? "Nueva oferta" : "Oferta actualizada"}: ${d.razon_social} · ${clp(d.precio_contado)}`;
+  const text = [
+    subject, "",
+    `Empresa: ${d.razon_social}`,
+    `Precio contado: ${clp(d.precio_contado)}`,
+    `Potencia: ${d.kwp} kWp · Producción: ${d.produccion} kWh/año`,
+    `Inversor: ${d.inversor}`,
+    `Versión: ${offer.history.length}`, "",
+    "Revise el detalle completo en su vista de administrador."
+  ].join("\n");
+  try {
+    await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+      body: JSON.stringify({ from: process.env.NOTIFY_FROM || "Cotización Solar <onboarding@resend.dev>", to: [to], subject, text })
+    });
+  } catch (e) { console.error("notify failed"); }
 }

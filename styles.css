@@ -82,3 +82,7 @@ dl.answers dd { margin: 2px 0 0; white-space: pre-wrap; }
 .steps b { background: #f2b84b; color: #1d2327; border-radius: 999px; width: 22px; height: 22px; display: inline-flex; align-items: center; justify-content: center; font-size: 13px; }
 .two-col { display: grid; grid-template-columns: 1fr 1.2fr; gap: 24px; align-items: start; }
 @media (max-width: 860px) { .two-col { grid-template-columns: 1fr; } }
+#quoteForm .actions { margin-top: 20px; }
+.board-head { justify-content: space-between; margin-bottom: 8px; }
+.board-head .lead { margin: 0; }
+#gateCode { max-width: 260px; }
