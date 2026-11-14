@@ -4,242 +4,284 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Solicitud de cotización · Sistema fotovoltaico on-grid</title>
+<title>Cotización abierta · Sistema fotovoltaico on-grid</title>
 <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
 <header>
   <div class="wrap">
-    <div class="tag">Solicitud de cotización</div>
+    <div class="tag">Cotización abierta</div>
     <h1>Sistema fotovoltaico on-grid con batería futura</h1>
     <p id="deadlineText"></p>
-    <nav><a href="#" id="navOffers">Ver comparativo de ofertas →</a></nav>
+    <ol class="steps">
+      <li><a href="#antecedentes"><b>1</b> Revise los antecedentes</a></li>
+      <li><a href="#oferta"><b>2</b> Envíe su oferta</a></li>
+      <li><a href="#comparativo"><b>3</b> Compare y mejore su oferta</a></li>
+    </ol>
   </div>
 </header>
 
-<main class="narrow" id="app">
-  <section>
-    <h2>Presentación</h2>
-    <p class="lead">Estimados: estoy cotizando un sistema fotovoltaico on-grid con Netbilling para mi vivienda. Les agradeceré completar este formulario y enviarlo desde esta misma página.</p>
-    <strong>Requerimientos del proyecto</strong>
-    <ul class="req">
-      <li>Sistema on-grid con Netbilling (Ley 21.118), con equipos autorizados por la SEC.</li>
-      <li>Inversor híbrido que permita agregar una batería de respaldo más adelante sin cambiar el equipo, idealmente compatible con baterías de 48 V de varias marcas.</li>
-      <li>Salida de respaldo (EPS/backup) para circuitos esenciales.</li>
-      <li>Capacidad para ampliar paneles en el futuro (segundo auto eléctrico).</li>
-      <li>Empresa con al menos 5 años de experiencia en el mercado.</li>
-    </ul>
-  </section>
-
-  <section>
-    <h2>Consumo mensual</h2>
-    <p class="lead">Últimos 13 meses según boleta.</p>
+<main>
+  <!-- 1. ANTECEDENTES -->
+  <section id="antecedentes">
+    <h2>1. Antecedentes</h2>
+    <p class="lead">Busco un sistema on-grid con Netbilling y equipos autorizados por la SEC. El inversor debe ser híbrido, para agregar una batería de respaldo más adelante (idealmente de 48 V y compatible con varias marcas), y debe permitir ampliar los paneles a futuro. Pido que la empresa tenga al menos 5 años en el mercado.</p>
+    <h3>Consumo mensual (boleta)</h3>
     <div id="consumoChart"></div>
-  </section>
-
-  <section>
-    <h2>Techo y orientación</h2>
-    <p class="lead">Fotos tomadas con dron. En la vista aérea, la parte superior es el norte (0°).</p>
-    <figure class="photo">
-      <a href="/img/techo-aereo.jpg" target="_blank"><img src="/img/techo-aereo.jpg" alt="Vista aérea del techo con el norte hacia arriba" loading="lazy"></a>
-      <figcaption>Vista aérea, con el norte hacia arriba. La vivienda está marcada en amarillo.</figcaption>
-    </figure>
-    <ul class="req">
-      <li><strong>Superficies candidatas:</strong> el techo plano metálico en la parte norte (trasera) de la casa y el faldón norte del techo de tejas del segundo piso. Los faldones oriente y poniente son alternativas secundarias.</li>
-      <li><strong>Posibles sombras:</strong> un árbol al poniente del techo plano, un árbol del vecino al nororiente y casas vecinas de dos pisos a ambos costados.</li>
-      <li><strong>Materiales:</strong> techo de tejas y techo plano de planchas metálicas, con algunos puntos de óxido en los bordes.</li>
-    </ul>
+    <h3>Datos de la vivienda</h3>
+    <table class="data" id="homeData"></table>
+    <h3>Techo y orientación</h3>
     <div class="photo-grid">
       <figure class="photo">
-        <a href="/img/techo-oblicuo.jpg" target="_blank"><img src="/img/techo-oblicuo.jpg" alt="Vista oblicua del techo y del techo plano metálico" loading="lazy"></a>
-        <figcaption>Vista oblicua: techo de tejas y techo plano metálico (a la derecha).</figcaption>
+        <a href="/img/techo-aereo.jpg" target="_blank"><img src="/img/techo-aereo.jpg" alt="Vista aérea del techo con el norte hacia arriba" loading="lazy"></a>
+        <figcaption>Vista aérea con el norte hacia arriba (0°). Superficies candidatas: el techo plano metálico (norte) y el faldón norte de tejas. Posibles sombras: un árbol al poniente, un árbol del vecino al nororiente y casas vecinas de dos pisos.</figcaption>
       </figure>
-      <figure class="photo">
-        <a href="/img/medidor-cargador.jpg" target="_blank"><img src="/img/medidor-cargador.jpg" alt="Muro con medidor, tablero y cargador del auto eléctrico" loading="lazy"></a>
-        <figcaption>Medidor, tablero, cargador del auto y conector para generador de respaldo, en el muro de la fachada.</figcaption>
-      </figure>
+      <div>
+        <figure class="photo">
+          <a href="/img/techo-oblicuo.jpg" target="_blank"><img src="/img/techo-oblicuo.jpg" alt="Vista oblicua del techo" loading="lazy"></a>
+          <figcaption>Techo de tejas y techo plano metálico.</figcaption>
+        </figure>
+        <figure class="photo">
+          <a href="/img/medidor-cargador.jpg" target="_blank"><img src="/img/medidor-cargador.jpg" alt="Muro con medidor, tablero, cargador y conector de generador" loading="lazy"></a>
+          <figcaption>Medidor, tablero, cargador del auto y conector para generador.</figcaption>
+        </figure>
+      </div>
     </div>
   </section>
 
-  <section>
-    <h2>Datos de la vivienda</h2>
-    <table class="data" id="homeData"></table>
-  </section>
-
-  <form id="quoteForm" novalidate>
-    <section>
-      <div class="notice" id="publicNotice">
-        <strong>Cotización abierta.</strong> Las ofertas enviadas se muestran en un <a href="#" id="navOffers2">comparativo</a> visible para todos los instaladores invitados. Los datos de contacto, RUT, licencia, referencias y enlaces a documentos (<span class="lock">🔒</span>) son privados y solo los ve el solicitante. Después de enviar, recibirá un enlace privado para corregir su oferta cuando quiera, hasta la fecha límite.
+  <!-- 2. OFERTA -->
+  <section id="oferta">
+    <h2 id="ofertaTitle">2. Su oferta</h2>
+    <div id="sentBox" class="hidden"></div>
+    <form id="quoteForm" novalidate>
+      <div class="notice">
+        Las ofertas se muestran en el comparativo, visible para todos los instaladores invitados. Los campos marcados con 🔒 (contacto, RUT, licencia, referencias y documentos) solo los ve el solicitante. Puede corregir su oferta cuando quiera, hasta la fecha límite.
       </div>
-      <div class="q" id="inviteBox">
+      <p class="status ok hidden" id="editBanner">Está editando su oferta. Al guardar, se reemplaza la versión anterior.</p>
+      <div class="q hidden" id="inviteBox">
         <label for="invite">Código de invitación <span class="req-mark">*</span></label>
         <input type="text" id="invite" autocomplete="off">
       </div>
-      <p class="status ok hidden" id="editBanner">Está editando su oferta. Los cambios reemplazan la versión anterior y quedan registrados en el historial de precios.</p>
-    </section>
 
-    <section>
-      <h2>Resumen de la oferta</h2>
-      <p class="lead">Estos datos se muestran en el comparativo. Los campos con <span class="req-mark">*</span> son obligatorios.</p>
-      <div class="grid" id="summaryFields"></div>
-    </section>
-
-    <section>
-      <h2>Datos del instalador</h2>
+      <h3>Empresa</h3>
       <div class="grid" id="installerFields"></div>
-    </section>
 
-    <section>
-      <h2>Preguntas técnicas</h2>
-      <div id="techQuestions"></div>
-    </section>
+      <h3>Oferta (se muestra en el comparativo)</h3>
+      <div class="grid" id="summaryFields"></div>
 
-    <section>
-      <h2>Preguntas comerciales y administrativas</h2>
-      <div id="adminQuestions"></div>
-    </section>
+      <h3>Preguntas (respuestas breves)</h3>
+      <div id="questionFields"></div>
 
-    <section>
-      <h2>Documentos</h2>
-      <p class="lead">Compartan estos documentos mediante un enlace (Google Drive, Dropbox, WeTransfer, etc.):</p>
-      <ol class="docs">
-        <li>Cotización detallada por ítem (equipos, estructura, materiales, mano de obra, trámites).</li>
-        <li>Fichas técnicas del inversor y de los paneles.</li>
-        <li>Lista de baterías compatibles emitida por el fabricante del inversor.</li>
-        <li>Simulación de producción mensual y anual, incluyendo el estudio de sombras.</li>
-        <li>Autorizaciones SEC de los equipos propuestos.</li>
-        <li>Diagrama unilineal preliminar, indicando los circuitos de respaldo.</li>
-        <li>Condiciones de garantía por escrito.</li>
-      </ol>
-      <div id="extraFields" style="margin-top:8px"></div>
-    </section>
+      <h3>Documentos y comentarios</h3>
+      <div id="extraFields"></div>
 
-    <section>
-      <div class="actions">
+      <div class="actions" style="margin-top:20px">
         <button type="submit" id="submitBtn">Enviar oferta</button>
         <span class="status" id="status" role="status"></span>
       </div>
-    </section>
-  </form>
+    </form>
+  </section>
+
+  <!-- 3. COMPARATIVO -->
+  <section id="comparativo">
+    <div class="actions" style="justify-content:space-between;margin-bottom:8px">
+      <div>
+        <h2 id="boardTitle">3. Comparativo de ofertas</h2>
+        <p class="lead" style="margin:0" id="boardLead"></p>
+      </div>
+      <button type="button" class="secondary" id="refreshBtn">Actualizar</button>
+    </div>
+    <form id="gateForm" class="actions hidden">
+      <input type="text" id="gateCode" placeholder="Código de invitación" style="max-width:260px" autocomplete="off">
+      <button type="submit">Ver ofertas</button>
+      <span class="status err" id="gateStatus"></span>
+    </form>
+    <div class="scroll"><table class="cmp" id="cmpTable"></table></div>
+    <p class="chart-note hidden" id="cmpNote">En verde, el mejor valor de cada fila. Las ofertas están ordenadas por precio al contado. El retorno simple es precio ÷ (ahorro mensual × 12). Los precios tachados son versiones anteriores.</p>
+    <div id="detailList"></div>
+  </section>
 </main>
 
 <footer id="footer"></footer>
 
 <script type="module">
 import { SUMMARY, INSTALLER, TECH, ADMIN, EXTRA } from "/questions.js";
-import { esc, param, getInvite, saveInvite, api, renderHeaderInfo, renderHome, renderConsumo } from "/ui.js";
+import { esc, clp, num, fecha, param, getInvite, saveInvite, api, renderHeaderInfo, renderHome, renderConsumo } from "/ui.js";
 
 renderHeaderInfo();
 renderHome("homeData");
 renderConsumo("consumoChart");
 
+const adminToken = param("admin");
 const editId = param("id"), editToken = param("t");
 const isEdit = !!(editId && editToken);
-const invite = getInvite();
-const offersUrl = "/ofertas.html" + (invite ? "?c=" + encodeURIComponent(invite) : "");
-document.getElementById("navOffers").href = offersUrl;
-document.getElementById("navOffers2").href = offersUrl;
+let invite = getInvite();
 
-const lock = f => f.private ? ' <span class="lock" title="Privado: solo lo ve el solicitante">🔒 privado</span>' : "";
+/* ---------- Formulario ---------- */
+const lock = f => f.private ? ' <span class="lock" title="Privado: solo lo ve el solicitante">🔒</span>' : "";
 const reqm = f => f.required ? ' <span class="req-mark">*</span>' : "";
-
 function field(f) {
   let input;
-  if (f.type === "select") {
-    input = `<select id="${f.id}" name="${f.id}" ${f.required ? "required" : ""}><option value="">Seleccione…</option>${f.options.map(o => `<option>${esc(o)}</option>`).join("")}</select>`;
-  } else if (f.type === "textarea") {
-    input = `<textarea id="${f.id}" name="${f.id}"></textarea>`;
-  } else {
-    input = `<input type="${f.type}" id="${f.id}" name="${f.id}" ${f.step ? `step="${f.step}"` : ""} ${f.type === "number" ? 'min="0" inputmode="decimal"' : ""} ${f.required ? "required" : ""}>`;
-  }
+  if (f.type === "select") input = `<select id="${f.id}" name="${f.id}" ${f.required ? "required" : ""}><option value="">Seleccione…</option>${f.options.map(o => `<option>${esc(o)}</option>`).join("")}</select>`;
+  else if (f.type === "textarea") input = `<textarea id="${f.id}" name="${f.id}"></textarea>`;
+  else input = `<input type="${f.type}" id="${f.id}" name="${f.id}" ${f.step ? `step="${f.step}"` : ""} ${f.type === "number" ? 'min="0" inputmode="decimal"' : ""} ${f.required ? "required" : ""}>`;
   return `<div class="q"><label for="${f.id}">${esc(f.label)}${reqm(f)}${lock(f)}</label>${input}</div>`;
 }
-
-document.getElementById("summaryFields").innerHTML = SUMMARY.map(field).join("");
 document.getElementById("installerFields").innerHTML = INSTALLER.map(field).join("");
+document.getElementById("summaryFields").innerHTML = SUMMARY.map(field).join("");
 document.getElementById("extraFields").innerHTML = EXTRA.map(field).join("");
-
-function renderGroups(groups, targetId) {
-  document.getElementById(targetId).innerHTML = groups.map(([title, qs]) => `
-    <h3>${esc(title)}</h3>
-    ${qs.map(([n, text, priv]) => `
-      <div class="q">
-        <label for="${n}"><span class="num">${n}</span>${esc(text)}${priv ? lock({ private: true }) : ""}</label>
-        <textarea id="${n}" name="${n}"></textarea>
-      </div>`).join("")}`).join("");
-}
-renderGroups(TECH, "techQuestions");
-renderGroups(ADMIN, "adminQuestions");
+document.getElementById("questionFields").innerHTML = [...TECH, ...ADMIN].flatMap(([, qs]) => qs).map(([n, text, priv]) => `
+  <div class="q"><label for="${n}"><span class="num">${n}</span>${esc(text)}${priv ? lock({ private: true }) : ""}</label><textarea id="${n}" name="${n}"></textarea></div>`).join("");
 
 const form = document.getElementById("quoteForm");
 const statusEl = document.getElementById("status");
 const btn = document.getElementById("submitBtn");
 const inviteEl = document.getElementById("invite");
 inviteEl.value = invite;
+const setStatus = (m, k) => { statusEl.textContent = m; statusEl.className = "status " + (k || ""); };
+if (!invite && !isEdit) document.getElementById("inviteBox").classList.remove("hidden");
 
-function setStatus(msg, kind) { statusEl.textContent = msg; statusEl.className = "status " + (kind || ""); }
+if (adminToken) document.getElementById("oferta").classList.add("hidden");
 
 if (isEdit) {
-  document.getElementById("inviteBox").classList.add("hidden");
   document.getElementById("editBanner").classList.remove("hidden");
+  document.getElementById("ofertaTitle").textContent = "2. Corregir su oferta";
   btn.textContent = "Guardar cambios";
   setStatus("Cargando su oferta…");
   api("GET", { query: "?id=" + encodeURIComponent(editId), headers: { "x-edit-token": editToken } })
     .then(({ offer }) => {
       for (const [k, v] of Object.entries(offer.data)) { const el = form.elements[k]; if (el) el.value = v; }
-      setStatus(`Última actualización: ${new Date(offer.updatedAt).toLocaleString("es-CL")} · ${offer.revisions} versión(es)`);
+      setStatus(`Última actualización: ${new Date(offer.updatedAt).toLocaleString("es-CL")}`);
     })
     .catch(e => { setStatus(e.message, "err"); btn.disabled = true; });
-} else if (invite) {
-  document.getElementById("inviteBox").classList.add("hidden");
 }
 
-form.addEventListener("submit", async (e) => {
+form.addEventListener("submit", async e => {
   e.preventDefault();
   const missing = [...form.querySelectorAll("[required]")].filter(el => !el.value.trim() || !el.checkValidity());
-  if (!isEdit && !inviteEl.value.trim()) missing.unshift(inviteEl);
+  if (!isEdit && !inviteEl.value.trim()) { document.getElementById("inviteBox").classList.remove("hidden"); missing.unshift(inviteEl); }
   if (missing.length) { setStatus("Faltan campos obligatorios o hay valores inválidos.", "err"); missing[0].focus(); return; }
-
   const data = {};
   for (const el of form.querySelectorAll("input[name], select[name], textarea[name]")) data[el.name] = el.value;
-
   btn.disabled = true;
   setStatus(isEdit ? "Guardando…" : "Enviando…");
   try {
     if (isEdit) {
-      const r = await api("PUT", { body: { id: editId, data }, headers: { "x-edit-token": editToken } });
+      await api("PUT", { body: { id: editId, data }, headers: { "x-edit-token": editToken } });
+      setStatus("Cambios guardados.", "ok");
       btn.disabled = false;
-      setStatus(`Cambios guardados (versión ${r.revisions}).`, "ok");
+      loadBoard();
       return;
     }
     const code = inviteEl.value.trim();
     const r = await api("POST", { body: { data }, headers: { "x-invite": code } });
-    saveInvite(code);
+    invite = code; saveInvite(code);
     const editUrl = `${location.origin}/?id=${encodeURIComponent(r.id)}&t=${encodeURIComponent(r.token)}`;
-    const cmpUrl = "/ofertas.html?c=" + encodeURIComponent(code);
-    document.getElementById("app").innerHTML = `
-      <section>
-        <h2>¡Oferta enviada!</h2>
-        <p>Gracias, ${esc(data.razon_social)}. Su oferta ya aparece en el <a href="${cmpUrl}">comparativo</a>.</p>
-        <div class="notice"><strong>Guarde este enlace privado.</strong> Con él puede corregir su oferta cuando quiera. No lo comparta: quien lo tenga puede modificarla.</div>
-        <div class="editlink">
-          <input type="text" id="editUrl" readonly value="${esc(editUrl)}">
-          <button type="button" class="secondary" id="copyBtn">Copiar</button>
-        </div>
-        <p><a class="btn" href="${cmpUrl}">Ver comparativo</a></p>
-      </section>`;
+    form.classList.add("hidden");
+    const box = document.getElementById("sentBox");
+    box.classList.remove("hidden");
+    box.innerHTML = `
+      <p class="status ok">¡Oferta enviada! Ya aparece en el comparativo.</p>
+      <div class="notice"><strong>Guarde este enlace privado</strong>: con él puede corregir su oferta. No lo comparta.</div>
+      <div class="editlink"><input type="text" id="editUrl" readonly value="${esc(editUrl)}"><button type="button" class="secondary" id="copyBtn">Copiar</button></div>`;
     document.getElementById("copyBtn").onclick = async () => {
       const inp = document.getElementById("editUrl");
       try { await navigator.clipboard.writeText(inp.value); } catch { inp.select(); document.execCommand("copy"); }
       document.getElementById("copyBtn").textContent = "Copiado";
     };
-    window.scrollTo(0, 0);
+    await loadBoard();
+    document.getElementById("oferta").scrollIntoView({ behavior: "smooth" });
   } catch (err) {
     setStatus(err.message, "err");
     btn.disabled = false;
     if (/invitación/i.test(err.message)) { document.getElementById("inviteBox").classList.remove("hidden"); inviteEl.focus(); }
   }
 });
+
+/* ---------- Comparativo ---------- */
+const ROWS = [
+  ["Precio al contado", o => +o.data.precio_contado, clp, "min", true],
+  ["Potencia (kWp)", o => +o.data.kwp, v => num(v, 2), "max"],
+  ["Precio por kWp", o => o.data.precio_contado / o.data.kwp, clp, "min"],
+  ["Producción anual (kWh)", o => +o.data.produccion, v => num(v), "max"],
+  ["Ahorro mensual estimado", o => o.data.ahorro ? +o.data.ahorro : NaN, clp, "max"],
+  ["Retorno simple (años)", o => o.data.ahorro ? o.data.precio_contado / (o.data.ahorro * 12) : NaN, v => num(v, 1), "min"],
+  ["Inversor", o => o.data.inversor, esc, null],
+  ["Híbrido 48 V", o => o.data.hibrido48, esc, null],
+  ["Salida de respaldo", o => o.data.respaldo, esc, null],
+  ["Opción en cuotas", o => o.data.precio_cuotas, esc, null],
+  ["Garantía inversor (años)", o => +o.data.gar_inversor, v => num(v), "max"],
+  ["Garantía instalación (años)", o => +o.data.gar_instalacion, v => num(v), "max"],
+  ["Plazo hasta conexión (días hábiles)", o => +o.data.plazo, v => num(v), "min"],
+  ["Años en el mercado", o => new Date().getFullYear() - o.data.inicio, v => num(v), "max"]
+];
+function bestValue(offers, fn, mode) {
+  const vals = offers.map(fn).filter(v => typeof v === "number" && isFinite(v));
+  if (!mode || vals.length < 2 || vals.every(v => v === vals[0])) return null;
+  return mode === "min" ? Math.min(...vals) : Math.max(...vals);
+}
+function renderTable(offers) {
+  const head = `<thead><tr><th></th>${offers.map((o, i) =>
+    `<th><span class="rank">${i + 1}</span>${esc(o.data.razon_social)}<span class="upd">Act. ${fecha(o.updatedAt)}${o.revisions > 1 ? ` · ${o.revisions} versiones` : ""}</span></th>`).join("")}</tr></thead>`;
+  const body = ROWS.map(([label, fn, fmt, mode, showPrev]) => {
+    const best = bestValue(offers, fn, mode);
+    return `<tr><th>${esc(label)}</th>${offers.map(o => {
+      const v = fn(o);
+      let prev = "";
+      if (showPrev && o.priceHistory.length > 1) {
+        const old = o.priceHistory[o.priceHistory.length - 2].precio_contado;
+        if (String(old) !== String(o.data.precio_contado)) prev = `<span class="prev">${clp(old)}</span>`;
+      }
+      const shown = (v === undefined || v === "" || (typeof v === "number" && !isFinite(v))) ? "—" : fmt(v);
+      return `<td class="${best !== null && v === best ? "best" : ""}">${prev}${shown}</td>`;
+    }).join("")}</tr>`;
+  }).join("");
+  document.getElementById("cmpTable").innerHTML = head + `<tbody>${body}</tbody>`;
+}
+function renderDetails(offers) {
+  const items = [
+    ...INSTALLER.map(f => [f.id, f.label]),
+    ...[...TECH, ...ADMIN].flatMap(([, qs]) => qs.map(([id, label]) => [id, `${id}. ${label}`])),
+    ...EXTRA.map(f => [f.id, f.label])
+  ];
+  document.getElementById("detailList").innerHTML = `<h3>Respuestas completas</h3>` + offers.map(o => `
+    <details>
+      <summary>${esc(o.data.razon_social)}</summary>
+      <dl class="answers">${items.filter(([id]) => o.data[id]).map(([id, label]) => `<dt>${esc(label)}</dt><dd>${esc(o.data[id])}</dd>`).join("")}</dl>
+      ${o.priceHistory.length > 1 ? `<h3>Historial de precio</h3><dl class="answers">${o.priceHistory.map(h => `<dt>${fecha(h.at)}</dt><dd>${clp(h.precio_contado)}</dd>`).join("")}</dl>` : ""}
+    </details>`).join("");
+}
+async function loadBoard() {
+  const gate = document.getElementById("gateForm");
+  if (!invite && !adminToken) { gate.classList.remove("hidden"); return; }
+  try {
+    const { offers, admin } = await api("GET", { headers: adminToken ? { "x-admin": adminToken } : { "x-invite": invite } });
+    gate.classList.add("hidden");
+    document.getElementById("boardTitle").textContent = admin ? "3. Comparativo de ofertas (administrador)" : "3. Comparativo de ofertas";
+    document.getElementById("boardLead").textContent = `${offers.length} oferta(s) · actualizado ${new Date().toLocaleTimeString("es-CL", { hour: "2-digit", minute: "2-digit" })}`;
+    document.getElementById("cmpNote").classList.toggle("hidden", !offers.length);
+    if (!offers.length) {
+      document.getElementById("cmpTable").innerHTML = `<tbody><tr><td class="empty">Aún no hay ofertas. Sea el primero.</td></tr></tbody>`;
+      document.getElementById("detailList").innerHTML = "";
+      return;
+    }
+    renderTable(offers);
+    renderDetails(offers);
+  } catch (e) {
+    gate.classList.remove("hidden");
+    document.getElementById("gateStatus").textContent = e.message;
+  }
+}
+document.getElementById("gateForm").addEventListener("submit", e => {
+  e.preventDefault();
+  invite = document.getElementById("gateCode").value.trim();
+  saveInvite(invite);
+  inviteEl.value = invite;
+  document.getElementById("inviteBox").classList.add("hidden");
+  loadBoard();
+});
+document.getElementById("refreshBtn").onclick = loadBoard;
+loadBoard();
 </script>
 </body>
 </html>
