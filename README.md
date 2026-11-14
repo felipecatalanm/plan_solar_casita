@@ -2,9 +2,9 @@
 
 Sitio para que los instaladores invitados envíen su oferta, vean el comparativo con las demás y corrijan la suya.
 
-- `/` formulario (crear oferta; con `?id=…&t=…` edita una existente)
-- `/ofertas.html` comparativo (requiere código de invitación)
-- `/ofertas.html?admin=TU_ADMIN_TOKEN` vista de administrador, con datos privados (contacto, RUT, licencia, referencias, documentos)
+- `/?c=CODIGO` página única: antecedentes, formulario de oferta y comparativo
+- `/?id=…&t=…` enlace privado de cada instalador para corregir su oferta
+- `/?admin=TU_ADMIN_TOKEN` vista de administrador, con datos privados (contacto, RUT, licencia, referencias, documentos)
 - `/api/offers` API (función serverless de Vercel)
 
 ## Publicar en Vercel
