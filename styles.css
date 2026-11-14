@@ -26,6 +26,11 @@ table.data td:first-child { color: var(--muted); width: 38%; }
 .chart { width: 100%; height: auto; display: block; margin-top: 8px; }
 .chart text { font-family: inherit; }
 .chart-note { color: var(--muted); font-size: 14px; margin: 6px 0 0; }
+.photo { margin: 12px 0; }
+.photo img { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--line); }
+.photo figcaption { color: var(--muted); font-size: 14px; margin-top: 6px; }
+.photo-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; align-items: start; margin-top: 8px; }
+@media (max-width: 640px) { .photo-grid { grid-template-columns: 1fr; } }
 .q { padding: 14px 0; border-top: 1px solid var(--line); }
 .q:first-child { border-top: 0; }
 .q label { display: block; font-weight: 500; margin-bottom: 6px; }
