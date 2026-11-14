@@ -59,7 +59,8 @@ const TECH_RAW = [
     ["¿Es necesario aumentar el empalme o pasar a trifásico? ¿Está incluido? ¿Costo?"],
     ["¿Qué circuitos proponen respaldar? Requiero incluir estufa a pellet, refrigerador, iluminación e internet."],
     ["¿Confirman que los aires acondicionados no inverter quedan fuera del circuito de respaldo?"],
-    ["El medidor, el tablero y el cargador del auto están en el muro lateral (ver foto). ¿Dónde proponen instalar el inversor y la futura batería?"]
+    ["El medidor, el tablero y el cargador del auto están en el muro lateral (ver foto). ¿Dónde proponen instalar el inversor y la futura batería?"],
+    ["Tengo un conector de entrada para generador de respaldo junto al cargador. ¿Cómo lo integran con el inversor híbrido (entrada GEN del inversor o conmutador de transferencia)? ¿Cómo evitan que el generador, la red y el respaldo de batería se conecten al mismo tiempo?"]
   ]]
 ];
 

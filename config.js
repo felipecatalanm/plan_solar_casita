@@ -20,5 +20,6 @@ export const HOME = [
   ["Auto eléctrico actual", "~80 km/día en semana; cargador a 15 A (~3,3 kW), incluido en el consumo"],
   ["Patrón de carga del auto", "Mayormente de noche en semana; de día los fines de semana"],
   ["Auto eléctrico futuro", "Segundo auto, ~80 km/día en semana (~300 kWh/mes adicionales)"],
+  ["Respaldo actual", "Conector de entrada para generador, ubicado junto al cargador del auto"],
   ["Climatización", "2 aires acondicionados no inverter (uno de 12.000 BTU), uso en verano; estufa a pellet en invierno"]
 ];
