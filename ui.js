@@ -35,9 +35,9 @@ export async function api(method, { headers = {}, body, query = "" } = {}) {
 
 export function renderHeaderInfo() {
   const d = document.getElementById("deadlineText");
-  if (d) d.textContent = "Por favor, respondan antes del " + CONFIG.deadline + ".";
+  if (d) d.textContent = CONFIG.plazo;
   const f = document.getElementById("footer");
-  if (f) f.textContent = CONFIG.contacto;
+  if (f) { f.textContent = CONFIG.contacto; f.hidden = !CONFIG.contacto; }
 }
 
 export function renderHome(targetId) {

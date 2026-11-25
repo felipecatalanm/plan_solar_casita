@@ -1,9 +1,9 @@
 // Edita estos textos antes de publicar.
 export const CONFIG = {
-  deadline: "[fecha límite]",          // ej: "viernes 28 de noviembre de 2026"
+  plazo: "Tomaré la decisión durante diciembre de 2026.",
   comuna: "Colina",
   empalme: "Domiciliario estándar",
-  contacto: "[Nombre] · [Teléfono]"
+  contacto: ""   // ej: "Nombre · Teléfono" (vacío = no se muestra)
 };
 
 // Consumo mensual según boleta (kWh), del más antiguo al más reciente.
