@@ -13,7 +13,7 @@ export default async function handler(req, res) {
         const offer = await authOffer(id, editToken);
         return res.status(200).json({ offer: publicView(offer, true) });
       }
-      if (!admin) checkInvite(invite);
+      if (!admin) return res.status(403).json({ error: "No autorizado" });
       const offers = (await listOffers()).map(o => publicView(o, admin));
       offers.sort((a, b) => Number(a.data.precio_contado || Infinity) - Number(b.data.precio_contado || Infinity));
       return res.status(200).json({ offers, admin });

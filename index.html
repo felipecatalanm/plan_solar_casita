@@ -4,19 +4,18 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Cotización abierta · Sistema fotovoltaico on-grid</title>
+<title>Solicitud de cotización · Sistema fotovoltaico on-grid</title>
 <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
 <header>
   <div class="wrap">
-    <div class="tag">Cotización abierta</div>
+    <div class="tag">Solicitud de cotización</div>
     <h1>Sistema fotovoltaico on-grid con batería futura</h1>
     <p id="deadlineText"></p>
     <ol class="steps">
       <li><a href="#antecedentes"><b>1</b> Revise los antecedentes</a></li>
       <li><a href="#oferta"><b>2</b> Envíe su oferta</a></li>
-      <li><a href="#comparativo"><b>3</b> Compare y mejore su oferta</a></li>
     </ol>
   </div>
 </header>
@@ -55,7 +54,7 @@
     <div id="sentBox" class="hidden"></div>
     <form id="quoteForm" novalidate>
       <div class="notice">
-        Las ofertas se muestran en el comparativo, visible para todos los instaladores invitados. Los campos marcados con 🔒 (contacto, RUT, licencia, referencias y documentos) solo los ve el solicitante. Puede corregir su oferta cuando quiera, hasta la fecha límite.
+        Su oferta es <strong>confidencial</strong>: solo la ve el solicitante, no otros instaladores. Al enviarla recibirá un enlace privado para corregirla hasta la fecha límite.
       </div>
       <p class="status ok hidden" id="editBanner">Está editando su oferta. Al guardar, se reemplaza la versión anterior.</p>
       <div class="q hidden" id="inviteBox">
@@ -66,7 +65,7 @@
       <h3>Empresa</h3>
       <div class="grid" id="installerFields"></div>
 
-      <h3>Oferta (se muestra en el comparativo)</h3>
+      <h3>Resumen de la oferta</h3>
       <div class="grid" id="summaryFields"></div>
 
       <h3>Preguntas (respuestas breves)</h3>
@@ -83,21 +82,16 @@
   </section>
 
   <!-- 3. COMPARATIVO -->
-  <section id="comparativo">
+  <section id="comparativo" class="hidden">
     <div class="actions board-head">
       <div>
-        <h2 id="boardTitle">3. Comparativo de ofertas</h2>
+        <h2 id="boardTitle">Comparativo de ofertas</h2>
         <p class="lead" id="boardLead"></p>
       </div>
       <button type="button" class="secondary" id="refreshBtn">Actualizar</button>
     </div>
-    <form id="gateForm" class="actions hidden">
-      <input type="text" id="gateCode" placeholder="Código de invitación" autocomplete="off">
-      <button type="submit">Ver ofertas</button>
-      <span class="status err" id="gateStatus"></span>
-    </form>
     <div class="scroll"><table class="cmp" id="cmpTable"></table></div>
-    <p class="chart-note hidden" id="cmpNote">En verde, el mejor valor de cada fila. Las ofertas están ordenadas por precio al contado. El retorno simple es precio ÷ (ahorro mensual × 12). Los precios tachados son versiones anteriores.</p>
+    <p class="chart-note hidden" id="cmpNote">En verde, el mejor valor de cada fila. Las ofertas están ordenadas por precio al contado. El retorno simple es precio ÷ (ahorro mensual × 12). Los precios tachados son versiones anteriores. Solo usted ve esta página.</p>
     <div id="detailList"></div>
   </section>
 </main>

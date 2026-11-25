@@ -1,10 +1,10 @@
-# Cotización abierta: sistema fotovoltaico on-grid
+# Solicitud de cotización: sistema fotovoltaico on-grid
 
-Sitio para que los instaladores invitados envíen su oferta, vean el comparativo con las demás y corrijan la suya.
+Sitio para que los instaladores invitados envíen su oferta y la corrijan. Las ofertas son confidenciales: solo el administrador ve el comparativo.
 
-- `/?c=CODIGO` página única: antecedentes, formulario de oferta y comparativo
+- `/?c=CODIGO` antecedentes y formulario de oferta (para instaladores)
 - `/#id=…&t=…` enlace privado de cada instalador para corregir su oferta
-- `/#admin=TU_ADMIN_TOKEN` vista de administrador, con datos privados (contacto, RUT, licencia, referencias, documentos)
+- `/#admin=TU_ADMIN_TOKEN` comparativo de todas las ofertas y respuestas completas (solo administrador) (contacto, RUT, licencia, referencias, documentos)
 - `/api/offers` API (función serverless de Vercel)
 
 ## Publicar en Vercel

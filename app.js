@@ -11,7 +11,7 @@ const isEdit = !!(editId && editToken);
 let invite = getInvite();
 
 /* ---------- Formulario ---------- */
-const lock = f => f.private ? ' <span class="lock" title="Privado: solo lo ve el solicitante">🔒</span>' : "";
+const lock = () => "";
 const reqm = f => f.required ? ' <span class="req-mark">*</span>' : "";
 function field(f) {
   let input;
@@ -34,7 +34,10 @@ inviteEl.value = invite;
 const setStatus = (m, k) => { statusEl.textContent = m; statusEl.className = "status " + (k || ""); };
 if (!invite && !isEdit) document.getElementById("inviteBox").classList.remove("hidden");
 
-if (adminToken) document.getElementById("oferta").classList.add("hidden");
+if (adminToken) {
+  document.getElementById("oferta").classList.add("hidden");
+  document.getElementById("comparativo").classList.remove("hidden");
+}
 
 if (isEdit) {
   document.getElementById("editBanner").classList.remove("hidden");
@@ -63,7 +66,6 @@ form.addEventListener("submit", async e => {
       await api("PUT", { body: { id: editId, data }, headers: { "x-edit-token": editToken } });
       setStatus("Cambios guardados.", "ok");
       btn.disabled = false;
-      loadBoard();
       return;
     }
     const code = inviteEl.value.trim();
@@ -74,7 +76,7 @@ form.addEventListener("submit", async e => {
     const box = document.getElementById("sentBox");
     box.classList.remove("hidden");
     box.innerHTML = `
-      <p class="status ok">¡Oferta enviada! Ya aparece en el comparativo.</p>
+      <p class="status ok">¡Oferta enviada! Gracias. Su oferta es confidencial y solo la ve el solicitante.</p>
       <div class="notice"><strong>Guarde este enlace privado</strong>: con él puede corregir su oferta. No lo comparta.</div>
       <div class="editlink"><input type="text" id="editUrl" readonly value="${esc(editUrl)}"><button type="button" class="secondary" id="copyBtn">Copiar</button></div>`;
     document.getElementById("copyBtn").onclick = async () => {
@@ -82,7 +84,6 @@ form.addEventListener("submit", async e => {
       try { await navigator.clipboard.writeText(inp.value); } catch { inp.select(); document.execCommand("copy"); }
       document.getElementById("copyBtn").textContent = "Copiado";
     };
-    await loadBoard();
     document.getElementById("oferta").scrollIntoView({ behavior: "smooth" });
   } catch (err) {
     setStatus(err.message, "err");
@@ -146,12 +147,10 @@ function renderDetails(offers, admin) {
     </details>`).join("");
 }
 async function loadBoard() {
-  const gate = document.getElementById("gateForm");
-  if (!invite && !adminToken) { gate.classList.remove("hidden"); return; }
+  if (!adminToken) return;
   try {
-    const { offers, admin } = await api("GET", { headers: adminToken ? { "x-admin": adminToken } : { "x-invite": invite } });
-    gate.classList.add("hidden");
-    document.getElementById("boardTitle").textContent = admin ? "3. Comparativo de ofertas (administrador)" : "3. Comparativo de ofertas";
+    const { offers, admin } = await api("GET", { headers: { "x-admin": adminToken } });
+    document.getElementById("boardTitle").textContent = admin ? "Comparativo de ofertas (administrador)" : "Comparativo de ofertas";
     document.getElementById("boardLead").textContent = `${offers.length} oferta(s) · actualizado ${new Date().toLocaleTimeString("es-CL", { hour: "2-digit", minute: "2-digit" })}`;
     document.getElementById("cmpNote").classList.toggle("hidden", !offers.length);
     if (!offers.length) {
@@ -162,18 +161,9 @@ async function loadBoard() {
     renderTable(offers);
     renderDetails(offers, admin);
   } catch (e) {
-    gate.classList.remove("hidden");
-    document.getElementById("gateStatus").textContent = e.message;
+    document.getElementById("boardLead").textContent = "No se pudieron cargar las ofertas: " + e.message;
   }
 }
-document.getElementById("gateForm").addEventListener("submit", e => {
-  e.preventDefault();
-  invite = document.getElementById("gateCode").value.trim();
-  saveInvite(invite);
-  inviteEl.value = invite;
-  document.getElementById("inviteBox").classList.add("hidden");
-  loadBoard();
-});
 document.getElementById("refreshBtn").onclick = loadBoard;
 document.getElementById("detailList").addEventListener("click", async e => {
   const b = e.target.closest("[data-delete]");
