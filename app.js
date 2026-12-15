@@ -5,6 +5,8 @@ renderHeaderInfo();
 renderHome("homeData");
 renderConsumo("consumoChart");
 
+// Si cambia el fragmento (#admin=..., #id=...&t=...) con la página abierta, recargar para aplicarlo.
+window.addEventListener("hashchange", () => location.reload());
 const adminToken = param("admin");
 const editId = param("id"), editToken = param("t");
 const isEdit = !!(editId && editToken);
