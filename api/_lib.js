@@ -25,6 +25,10 @@ async function redis(...cmd) {
   return j.result;
 }
 
+export async function ping() {
+  return redis("PING");
+}
+
 export function httpError(status, message) {
   const e = new Error(message); e.status = status; return e;
 }
