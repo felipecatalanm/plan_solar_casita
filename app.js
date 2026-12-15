@@ -37,7 +37,10 @@ const setStatus = (m, k) => { statusEl.textContent = m; statusEl.className = "st
 if (!invite && !isEdit) document.getElementById("inviteBox").classList.remove("hidden");
 
 if (adminToken) {
+  // Vista de administrador: el comparativo primero; antecedentes y formulario ocultos.
   document.getElementById("oferta").classList.add("hidden");
+  document.getElementById("antecedentes").classList.add("hidden");
+  document.querySelector("header .steps")?.classList.add("hidden");
   document.getElementById("comparativo").classList.remove("hidden");
 }
 
